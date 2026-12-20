@@ -1,0 +1,22 @@
+---
+import BlogList from "../../components/BlogList.astro";
+import { ARTICLES_PER_PAGE, getArticles } from "../../lib/site";
+
+// Pages 2 and up of the article list, at /page/<n>/ (page 1 is the home page).
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  const numPages = Math.ceil(articles.length / ARTICLES_PER_PAGE);
+  return Array.from({ length: numPages - 1 }, (_, i) => {
+    const currentPage = i + 2;
+    const start = (currentPage - 1) * ARTICLES_PER_PAGE;
+    return {
+      params: { page: String(currentPage) },
+      props: { articles: articles.slice(start, start + ARTICLES_PER_PAGE), currentPage, numPages },
+    };
+  });
+}
+
+const { articles, currentPage, numPages } = Astro.props;
+---
+
+<BlogList articles={articles} currentPage={currentPage} numPages={numPages} />

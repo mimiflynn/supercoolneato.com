@@ -1,0 +1,9 @@
+---
+import BlogList from "../components/BlogList.astro";
+import { ARTICLES_PER_PAGE, getArticles } from "../lib/site";
+
+const articles = await getArticles();
+const numPages = Math.ceil(articles.length / ARTICLES_PER_PAGE);
+---
+
+<BlogList articles={articles.slice(0, ARTICLES_PER_PAGE)} currentPage={1} numPages={numPages} />

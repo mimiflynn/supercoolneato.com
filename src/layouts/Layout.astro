@@ -1,0 +1,54 @@
+---
+import "../styles/main.css";
+import { Content as About } from "../../contents/about.md";
+import { SITE } from "../lib/site";
+
+interface Props {
+  title: string;
+  pageClass?: string;
+}
+
+const { title, pageClass } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>{title}</title>
+    <link rel="alternate" type="application/rss+xml" title="SuperCoolNeato RSS Feed" href="/feed.xml" />
+    <slot name="head" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic|Anonymous+Pro:400,700,400italic,700italic|Merriweather:400,700,300"
+    />
+  </head>
+  <body>
+    <div class={pageClass}>
+      <header class="header">
+        <div class="content-wrap">
+          <div class="logo">
+            <h1><a href="/">{SITE.title}</a></h1>
+            <p class="description">{SITE.description}</p>
+          </div>
+        </div>
+      </header>
+      <div id="content">
+        <div class="content-wrap"><slot /></div>
+      </div>
+      <footer>
+        <div class="content-wrap">
+          {Astro.slots.has("nav") && <div class="nav"><slot name="nav" /></div>}
+          <section class="about"><About /></section>
+          <section class="copy">
+            <p>
+              &copy; {year} {SITE.owner} &mdash; powered by&nbsp;<a href="https://astro.build">Astro</a>
+            </p>
+          </section>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

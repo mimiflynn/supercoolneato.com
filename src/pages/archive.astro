@@ -1,0 +1,55 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { MONTH_NAMES, SITE, articleUrl, getArticles, type Article } from "../lib/site";
+
+const LINE_HEIGHT = 2.2;
+
+// Group articles by year, then month, newest first.
+const byYear = new Map<number, Map<number, Article[]>>();
+for (const article of await getArticles()) {
+  const year = article.data.date.getUTCFullYear();
+  const month = article.data.date.getUTCMonth();
+  if (!byYear.has(year)) byYear.set(year, new Map());
+  const months = byYear.get(year)!;
+  if (!months.has(month)) months.set(month, []);
+  months.get(month)!.push(article);
+}
+const years = [...byYear.entries()].sort(([a], [b]) => b - a).map(([year, months]) => ({
+  year,
+  months: [...months.entries()].sort(([a], [b]) => b - a),
+}));
+---
+
+<Layout title={`Archive - ${SITE.title}`}>
+  <section class="archive">
+    <h2>Archive</h2>
+    <ul>
+      {
+        years.map(({ year, months }) => {
+          const total = months.reduce((sum, [, list]) => sum + list.length, 0);
+          return (
+            <li>
+              <span class="year-label" style={{ lineHeight: `${LINE_HEIGHT * total}em` }}>{year}</span>
+              <ul style={{ marginLeft: "4em" }}>
+                {months.map(([month, list]) => (
+                  <li>
+                    <span class="month-label" style={{ lineHeight: `${LINE_HEIGHT * list.length}em` }}>
+                      {MONTH_NAMES[month]}
+                    </span>
+                    <ul style={{ marginLeft: "7em" }}>
+                      {list.map((article) => (
+                        <li style={{ height: `${LINE_HEIGHT}em`, lineHeight: `${LINE_HEIGHT}em` }}>
+                          <a href={articleUrl(article)}>{article.data.title}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</Layout>
