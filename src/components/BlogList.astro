@@ -1,0 +1,43 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { SITE, articleUrl, excerpt, formatDate, type Article } from "../lib/site";
+
+interface Props {
+  articles: Article[];
+  currentPage: number;
+  numPages: number;
+}
+
+const { articles, currentPage, numPages } = Astro.props;
+const pageUrl = (n: number) => (n === 1 ? "/" : `/page/${n}/`);
+const prevPage = currentPage > 1 ? currentPage - 1 : null;
+const nextPage = currentPage < numPages ? currentPage + 1 : null;
+---
+
+<Layout title={SITE.title}>
+  <Fragment slot="head">
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content={SITE.twitter} />
+  </Fragment>
+  {
+    articles.map((article) => {
+      const intro = excerpt(article, 300);
+      return (
+        <article class="article intro">
+          <header>
+            <p class="date"><span>{formatDate(article.data.date)}</span></p>
+            <h2><a href={articleUrl(article)}>{article.data.title}</a></h2>
+          </header>
+          <section class="content">
+            {intro && <p>{intro}</p>}
+            <p class="more"><a href={articleUrl(article)}>more</a></p>
+          </section>
+        </article>
+      );
+    })
+  }
+  <Fragment slot="nav">
+    {prevPage ? <a href={pageUrl(prevPage)}>« Newer</a> : <a href="/archive/">« Archives</a>}
+    {nextPage && <a href={pageUrl(nextPage)}>Next page »</a>}
+  </Fragment>
+</Layout>

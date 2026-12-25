@@ -239,6 +239,7 @@ footer .copy, footer .copy a {
 .article .content img {
     display: block;
     width: 100%;
+    height: auto;
 }
 
 .more, .date {
